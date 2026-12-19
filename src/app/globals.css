@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Design tokens for the TIn chat UI and demo shell. */
+@theme inline {
+	--color-accent: #00e5a0;
+	--color-accent-dim: #00b87d;
+	--color-danger: #ff5454;
+	--color-warn: #f5a623;
+
+	--color-ink: #080b10;
+	--color-ink-2: #111820;
+	--color-ink-3: #24313a;
+	--color-ink-4: #354750;
+
+	--color-muted: #c8d1d6;
+	--color-subtle: #a5b2b9;
+	--color-ghost: #f3f6f8;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	background: var(--color-ink);
+	color: var(--color-ghost);
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+	font-size: 15px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	margin: 0;
+}
+
+@keyframes tinScaleIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+.animate-scale-in {
+	animation: tinScaleIn 0.16s ease-out;
+}
