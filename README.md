@@ -27,8 +27,9 @@ Trowo is a private business management platform (invoicing, customers, products,
 | API routes (`/api/tin/chat`, `/messages`, `/actions`, `/actions/[id]/approve`, `/actions/[id]/cancel`) | `src/app/api/tin/**` |
 | Chat UI and cards | `src/components/tin/TinChat.tsx`, `src/components/tin/Cards.tsx`, `src/components/tin/TinLauncher.tsx` |
 | Root page (opens straight into the chat) and demo dashboard | `src/app/page.tsx`, `src/app/dashboard/page.tsx` |
+| WhatsApp webhook (Twilio): inbound message → TIn → TwiML reply, APPROVE/CANCEL commands | `src/app/api/twilio/whatsapp/route.ts`, `src/lib/tin/whatsapp.ts` |
 | Demo data (Aisha Fabrics, Ilorin) | `demo/seed.json` |
-| Tests | `tests/tin.test.ts` |
+| Tests | `tests/tin.test.ts`, `tests/whatsapp.test.ts` |
 
 ## Live demo link
 
@@ -73,6 +74,15 @@ Open http://localhost:3000 — the app opens straight into the chat with seeded 
 The model is pluggable. It runs through the Vercel AI SDK, so any provider (OpenRouter, Gemini and others) can be switched with an environment variable.
 
 Run the tests with `npm test`.
+
+## WhatsApp (Twilio)
+
+The same TIn agent answers on WhatsApp through a Twilio webhook: an inbound message runs the chat and the reply is returned as TwiML (plain text, cards formatted for chat). A drafted reminder can be approved or cancelled from WhatsApp by replying `APPROVE <actionId>` or `CANCEL <actionId>`.
+
+- Webhook URL: `https://<your-deployment>/api/twilio/whatsapp` — method **POST** (paste into Twilio Console → WhatsApp → Inbound message settings → Custom).
+- Env vars: `TWILIO_AUTH_TOKEN` (used to verify `X-Twilio-Signature`), `TWILIO_ACCOUNT_SID`, `TWILIO_WHATSAPP_FROM`. If `TWILIO_AUTH_TOKEN` is unset, signature verification is skipped for local dev.
+- Sandbox: with the Twilio WhatsApp Sandbox, each tester first sends `join <sandbox-code>` to the sandbox number; replies then work like the dashboard.
+- Sending in this demo is simulated; no real email or WhatsApp message leaves the process.
 
 ## Architecture
 
