@@ -7,7 +7,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText, isStepCount, type ModelMessage } from "ai";
 import { cardSummaryLine } from "./cards";
-import { tinModelUnavailable, tinNotFound, tinValidation } from "./errors";
+import { tinNotFound, tinValidation } from "./errors";
 import { buildTinSystemPrompt } from "./prompt";
 import { getDebtorsData, getSalesComparisonData, getSalesSummaryData } from "./queries";
 import type { TinStore } from "./store";
@@ -243,13 +243,35 @@ export async function chat(
 		throw tinValidation("Message must be between 1 and 2000 characters.");
 	}
 
-	const conversation = await resolveConversation(
-		deps.store,
-		businessId,
-		userId,
-		input.conversationId ?? null,
-		message,
-	);
+	let conversation: ConversationRow;
+	try {
+		conversation = await resolveConversation(
+			deps.store,
+			businessId,
+			userId,
+			input.conversationId ?? null,
+			message,
+		);
+	} catch (error) {
+		// The demo store lives in serverless memory, so a conversation id from
+		// an earlier instance may no longer exist. Fall back to latest-or-create
+		// instead of failing the request.
+		if (
+			input.conversationId &&
+			error instanceof Error &&
+			(error as { code?: string }).code === "NOT_FOUND"
+		) {
+			conversation = await resolveConversation(
+				deps.store,
+				businessId,
+				userId,
+				null,
+				message,
+			);
+		} else {
+			throw error;
+		}
+	}
 
 	const userMessage = await deps.store.insertMessage({
 		conversationId: conversation.id,

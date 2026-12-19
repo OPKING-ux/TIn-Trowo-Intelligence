@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { approveActionCore } from "../src/lib/tin/actions";
+import { chat } from "../src/lib/tin/chat";
 import { createDemoStore, DEMO_BUSINESS_ID } from "../src/lib/tin/demo-store";
 import { getSalesComparisonData } from "../src/lib/tin/queries";
 import { buildTinTools, TIN_TOOL_NAMES } from "../src/lib/tin/tools";
@@ -80,4 +81,19 @@ test("sales comparison returns -32% on the seed", async () => {
 	assert.equal(card.productMovers[0]?.name, "Ankara fabric");
 	assert.equal(card.productMovers[0]?.changeDisplay, "-146,000");
 	assert.equal(card.quietCustomers[0]?.name, "Mrs Bello");
+});
+
+test("chat with an unknown conversationId recovers instead of throwing", async () => {
+	const store = createDemoStore();
+	const result = await chat(
+		{ store, modelFactory: () => null },
+		DEMO_BUSINESS_ID,
+		"demo-user",
+		{ conversationId: "conv_9999", message: "Who owes me money?" },
+	);
+	assert.ok(result.conversationId);
+	assert.equal(result.message.role, "assistant");
+	assert.ok(result.message.content.length > 0);
+	const cards = result.message.cards ?? [];
+	assert.equal(cards[0]?.type, "debtors");
 });

@@ -94,6 +94,14 @@ export function TinChat({
 		setLoadError(false);
 		const result = await getMessages();
 		if ("error" in result) {
+			// A stale conversation id (e.g. serverless cold start) just means
+			// there is no history to restore — show the empty state.
+			if (result.code === "NOT_FOUND" || result.status === 404) {
+				setConversationId(null);
+				setItems([]);
+				setLoadingHistory(false);
+				return;
+			}
 			setLoadError(true);
 			setLoadingHistory(false);
 			return;
@@ -123,7 +131,17 @@ export function TinChat({
 				{ key: nextKey(), role: "user", content: message, cards: null },
 			]);
 
-			const result = await sendChat(message, conversationId);
+			let result = await sendChat(message, conversationId);
+			// If the stored conversation no longer exists (serverless cold start),
+			// start a fresh conversation and retry once before showing an error.
+			if (
+				"error" in result &&
+				conversationId &&
+				(result.code === "NOT_FOUND" || result.status === 404)
+			) {
+				setConversationId(null);
+				result = await sendChat(message, null);
+			}
 			if ("error" in result) {
 				setTyping(false);
 				setItems((prev) => [
