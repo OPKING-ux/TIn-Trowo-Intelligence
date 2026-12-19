@@ -1,12 +1,8 @@
 # TIn — Trowo Intelligence
 
-<<<<<<< HEAD
 **Track: Build.** An AI agent that reads a business's data, explains what changed, and drafts payment reminders for the owner to approve.
-=======
-Built by Samuel Opadotun during the Kwara AI Summit 2.0 hackathon, using Claude Code with DeepSeek v4.1 Flash (via AgentRouter) as the AI coding agent.
 
-**Track: Build.** An AI agent that reads a small business's data, explains what changed, and drafts payment reminders for the owner to approve.
->>>>>>> 82e8f91 (docs: add author and AI coding agent credit to README)
+Built by Samuel Opadotun during the Kwara AI Summit 2.0 hackathon, using Claude Code with DeepSeek v4.1 Flash (via AgentRouter) as the AI coding agent.
 
 ## Problem
 
@@ -73,6 +69,8 @@ npm run dev
 ```
 
 Open http://localhost:3000 — the app opens straight into the chat with seeded demo data. No login, no database, no setup. `DEMO_MODE=true` is the default in `.env.example`. Without an `OPENROUTER_API_KEY`, the three suggested prompts return deterministic canned replies computed from the seed data. Add a key to use the live model (`qwen/qwen3-coder` via OpenRouter).
+
+The model is pluggable. It runs through the Vercel AI SDK, so any provider (OpenRouter, Gemini and others) can be switched with an environment variable.
 
 Run the tests with `npm test`.
 
