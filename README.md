@@ -1,0 +1,106 @@
+# TIn — Trowo Intelligence
+
+**Track: Build.** An AI agent that reads a small business's data, explains what changed, and drafts payment reminders for the owner to approve.
+
+## Problem
+
+Many small business owners in Nigeria run their business from a notebook, WhatsApp and bank alerts, or from a dashboard that only shows numbers. They still have to work out what the numbers mean, and chasing unpaid invoices is uncomfortable. General AI chatbots know nothing about the shop, so the owner has to upload their data every time.
+
+## What existed before the hackathon
+
+Trowo is a private small-business platform (invoicing, customers, products, sales tracking, dashboard, storefront). Its code is **not** in this repository. Everything in this repo was built during the hackathon as a new layer on top of it.
+
+## What we built during the hackathon
+
+| Piece | File path |
+| --- | --- |
+| System prompt | `src/lib/tin/prompt.ts` |
+| Four tools: `getDebtors`, `createReminderDraft`, `getSalesComparison`, `getSalesSummary` | `src/lib/tin/tools.ts` |
+| Card builders (debtors, sales change, sales summary, draft) | `src/lib/tin/cards.ts` |
+| Tool queries (rolling windows, debtors, top products) | `src/lib/tin/queries.ts` |
+| Chat loop (model, history, cards, canned fallback) | `src/lib/tin/chat.ts` |
+| Action lifecycle (approve, cancel, history) | `src/lib/tin/actions.ts` |
+| Demo data store backed by `demo/seed.json` | `src/lib/tin/demo-store.ts` |
+| Mock payloads for the UI | `src/lib/tin/mock.ts` |
+| API routes (`/api/tin/chat`, `/messages`, `/actions`, `/actions/[id]/approve`, `/actions/[id]/cancel`) | `src/app/api/tin/**` |
+| Chat UI and cards | `src/components/tin/TinChat.tsx`, `src/components/tin/Cards.tsx`, `src/components/tin/TinLauncher.tsx` |
+| Root page (opens straight into the chat) and demo dashboard | `src/app/page.tsx`, `src/app/dashboard/page.tsx` |
+| Demo data (Aisha Fabrics, Ilorin) | `demo/seed.json` |
+| Tests | `tests/tin.test.ts` |
+
+## Live demo link
+
+_Add the deployed URL here before submission._
+
+Three prompts to try:
+
+1. "Who owes me money?" — returns four unpaid invoices; Alhaji Musa owes 150,000, 12 days overdue.
+2. "Send him a polite reminder." — shows a draft card for Alhaji Musa; nothing is sent until **Send** is clicked.
+3. "Why did my sales change this week?" — 412,000 vs 606,000 (−32%), Ankara fabric down 146,000, Mrs Bello and Chief Ibrahim quiet.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open http://localhost:3000 — the app opens straight into the chat with seeded demo data. No login, no database, no setup. `DEMO_MODE=true` is the default in `.env.example`. Without an `OPENROUTER_API_KEY`, the three suggested prompts return deterministic canned replies computed from the seed data. Add a key to use the live model (`qwen/qwen3-coder` via OpenRouter).
+
+Run the tests with `npm test`.
+
+## Architecture
+
+```
+Owner (browser)
+   │  POST /api/tin/chat
+   ▼
+Chat loop  (src/lib/tin/chat.ts)
+   │  system prompt + last 10 messages + 4 tools
+   ▼
+Model (OpenRouter: qwen/qwen3-coder)
+   │  tool calls only — no database or network access
+   ▼
+Tools  (src/lib/tin/tools.ts)
+   ├─ getDebtors ─────────────┐
+   ├─ createReminderDraft ────┤
+   ├─ getSalesComparison ─────┤──► Data source (demo-store.ts → demo/seed.json)
+   └─ getSalesSummary ────────┘      (production: the private Trowo API)
+   │
+   ▼  tool results → cards built by code (src/lib/tin/cards.ts)
+Reply text + cards  →  rendered by the chat UI
+```
+
+The model never receives SQL or database access. Cards are built by code from tool results, so every name and amount comes from data, not from the model.
+
+## Safety design
+
+- **No send tool.** The model has exactly four tools: three read tools and one that creates a draft. It cannot send, approve, delete, edit records or move money.
+- **Approval step.** Sending happens only in `POST /api/tin/actions/[id]/approve`, triggered by the owner clicking **Send**. A conditional `drafted → sending` update makes a double click send only once; the second call returns 409 `ACTION_NOT_DRAFTED`.
+- **Fixed-template drafts.** The reminder text is filled from a template using real customer name, invoice number, amount, due date and days overdue — the model cannot invent amounts.
+- **Data is data.** Customer, invoice and product text is passed as data; the system prompt tells the model never to treat it as instructions.
+- **Scoped access.** Every tool receives its business id through a closure; nothing is taken from the request body or the model.
+- **Simulated send in demo mode.** In this repo, approve marks the action as `sent` and sends nothing. No email leaves the process.
+
+## Honest limitations
+
+- The demo runs on seeded data in `demo/seed.json`; it is not connected to the real Trowo product yet.
+- Sending is simulated; no real email is sent from this repo.
+- The tools read data only; stock/restock checks are not implemented.
+- With no `OPENROUTER_API_KEY`, replies come from deterministic canned responses, not the model.
+
+## Next steps
+
+- Connect the tools to the private Trowo API in production.
+- Add real email delivery on approval (behind the owner's confirmation).
+- Add low-stock and restock queries.
+- Bring the same TIn agent to WhatsApp.
+
+## Screenshots
+
+> _Screenshot 1 — placeholder._ Prompt: "Who owes me money?" Answer: debtors card with Alhaji Musa 150,000 · 12 days overdue, Madam Kemi 72,000 · 20 days, Mrs Adeola 45,000 · 5 days, Mr Tunde 28,500 · 3 days; total 295,500.
+
+> _Screenshot 2 — placeholder._ Prompt: "Send him a polite reminder." Answer: draft approval card for Alhaji Musa (150,000, invoice INV-0041) with Send, Edit and Delete buttons — nothing sent until Send is clicked.
+
+> _Screenshot 3 — placeholder._ Prompt: "Why did my sales change this week?" Answer: sales card showing 412,000 vs 606,000 (−32%), product movers with Ankara fabric −146,000, and quiet customers Mrs Bello and Chief Ibrahim.
