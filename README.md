@@ -1,14 +1,14 @@
 # TIn — Trowo Intelligence
 
-**Track: Build.** An AI agent that reads a small business's data, explains what changed, and drafts payment reminders for the owner to approve.
+**Track: Build.** An AI agent that reads a business's data, explains what changed, and drafts payment reminders for the owner to approve.
 
 ## Problem
 
-Many small business owners in Nigeria run their business from a notebook, WhatsApp and bank alerts, or from a dashboard that only shows numbers. They still have to work out what the numbers mean, and chasing unpaid invoices is uncomfortable. General AI chatbots know nothing about the shop, so the owner has to upload their data every time.
+Many business owners in Nigeria run their business from a notebook, WhatsApp and bank alerts, or from a dashboard that only shows numbers. They still have to work out what the numbers mean, and chasing unpaid invoices is uncomfortable. General AI chatbots know nothing about the shop, so the owner has to upload their data every time.
 
 ## What existed before the hackathon
 
-Trowo is a private small-business platform (invoicing, customers, products, sales tracking, dashboard, storefront). Its code is **not** in this repository. Everything in this repo was built during the hackathon as a new layer on top of it.
+Trowo is a private business management platform (invoicing, customers, products, sales tracking, dashboard, storefront). Its code is **not** in this repository. Everything in this repo was built during the hackathon as a new layer on top of it.
 
 ## What we built during the hackathon
 
