@@ -30,13 +30,33 @@ Trowo is a private small-business platform (invoicing, customers, products, sale
 
 ## Live demo link
 
-_Add the deployed URL here before submission._
+**https://tin-trowo-intelligence.vercel.app/**
+
+Opens straight into the chat with the seeded demo business (Aisha Fabrics). No login or setup.
 
 Three prompts to try:
 
 1. "Who owes me money?" — returns four unpaid invoices; Alhaji Musa owes 150,000, 12 days overdue.
 2. "Send him a polite reminder." — shows a draft card for Alhaji Musa; nothing is sent until **Send** is clicked.
 3. "Why did my sales change this week?" — 412,000 vs 606,000 (−32%), Ankara fabric down 146,000, Mrs Bello and Chief Ibrahim quiet.
+
+## Screenshots
+
+**Empty state** — opens straight into the chat; the three suggested prompts are one tap away.
+
+![TIn empty state](docs/screenshots/01-empty-state.png)
+
+**"Who owes me money?"** — debtors card with Alhaji Musa 150,000 · 12 days overdue, Madam Kemi 72,000 · 20 days, Mrs Adeola 45,000 · 5 days, Mr Tunde 28,500 · 3 days; total 295,500.
+
+![TIn debtors answer](docs/screenshots/02-debtors.png)
+
+**"Send Alhaji a reminder."** — the draft approval card shows the email (recipient, subject, body) with Send, Edit and Delete; after approving it shows "Sent to Alhaji Musa". Nothing is sent until the owner clicks Send.
+
+![TIn draft approval card](docs/screenshots/03-draft-sent.png)
+
+**"Why did my sales change this week?"** — sales card showing 412,000 vs 606,000 (−32%), product movers (Ankara fabric −146,000, Lace material −45,000, Tailoring service −42,000, Senator material +27,000, Adire cloth +18,000), and quiet customers Mrs Bello and Chief Ibrahim.
+
+![TIn sales change answer](docs/screenshots/04-sales-change.png)
 
 ## Run locally
 
@@ -97,10 +117,3 @@ The model never receives SQL or database access. Cards are built by code from to
 - Add low-stock and restock queries.
 - Bring the same TIn agent to WhatsApp.
 
-## Screenshots
-
-> _Screenshot 1 — placeholder._ Prompt: "Who owes me money?" Answer: debtors card with Alhaji Musa 150,000 · 12 days overdue, Madam Kemi 72,000 · 20 days, Mrs Adeola 45,000 · 5 days, Mr Tunde 28,500 · 3 days; total 295,500.
-
-> _Screenshot 2 — placeholder._ Prompt: "Send him a polite reminder." Answer: draft approval card for Alhaji Musa (150,000, invoice INV-0041) with Send, Edit and Delete buttons — nothing sent until Send is clicked.
-
-> _Screenshot 3 — placeholder._ Prompt: "Why did my sales change this week?" Answer: sales card showing 412,000 vs 606,000 (−32%), product movers with Ankara fabric −146,000, and quiet customers Mrs Bello and Chief Ibrahim.
