@@ -1,6 +1,12 @@
 # TIn — Trowo Intelligence
 
+<<<<<<< HEAD
 **Track: Build.** An AI agent that reads a business's data, explains what changed, and drafts payment reminders for the owner to approve.
+=======
+Built by Samuel Opadotun during the Kwara AI Summit 2.0 hackathon, using Claude Code with DeepSeek v4.1 Flash (via AgentRouter) as the AI coding agent.
+
+**Track: Build.** An AI agent that reads a small business's data, explains what changed, and drafts payment reminders for the owner to approve.
+>>>>>>> 82e8f91 (docs: add author and AI coding agent credit to README)
 
 ## Problem
 
