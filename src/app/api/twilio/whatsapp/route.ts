@@ -117,9 +117,26 @@ export async function POST(req: Request) {
 	const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
 	if (authToken) {
 		const signature = req.headers.get("x-twilio-signature");
-		const webhookUrl =
-			process.env.TWILIO_WEBHOOK_URL?.trim() || `${url.origin}${url.pathname}`;
-		if (!isValidTwilioSignature(authToken, signature, webhookUrl, params)) {
+		// Twilio signs the exact URL configured in the console. Accept the
+		// configured override, the requested URL, and the trailing-slash /
+		// forwarded-host variants so a console URL mismatch never drops a message.
+		const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+		const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+		const host = forwardedHost || url.host;
+		const proto = forwardedProto || url.protocol.replace(":", "");
+		const path = url.pathname.replace(/\/+$/, "");
+		const candidates = new Set<string>([
+			...(process.env.TWILIO_WEBHOOK_URL?.trim()
+				? [process.env.TWILIO_WEBHOOK_URL.trim()]
+				: []),
+			`${url.origin}${url.pathname}`,
+			`${proto}://${host}${path}`,
+			`${proto}://${host}${path}/`,
+		]);
+		const valid = [...candidates].some((candidate) =>
+			isValidTwilioSignature(authToken, signature, candidate, params),
+		);
+		if (!valid) {
 			return new Response("Invalid Twilio signature", { status: 403 });
 		}
 	} else {
